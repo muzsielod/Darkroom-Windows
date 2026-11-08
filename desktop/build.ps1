@@ -39,6 +39,9 @@ $sources = @(Get-ChildItem (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.j
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed' }
 $icon = Join-Path $Output 'darkroom.ico'
 $iconSource = Join-Path $PSScriptRoot 'resources\camera-icon.png'
+if ((Get-FileHash -LiteralPath $iconSource -Algorithm SHA256).Hash -ne 'F5D50ED3CC93D1AFF16A9403E8FF144A227CE51D5EC709EFA2BD9E5FC99B5E1C') {
+    throw 'The application icon differs from the approved camera artwork'
+}
 Copy-Item -LiteralPath $iconSource -Destination (Join-Path $classes 'camera-icon.png')
 & $java '-Djava.awt.headless=true' -cp $classes org.darkroom.desktop.CameraIcon $iconSource $icon
 if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
@@ -64,7 +67,7 @@ Copy-Item -Recurse (Join-Path $PSScriptRoot 'src'), (Join-Path $PSScriptRoot 'te
 Copy-Item -LiteralPath $shared -Destination $srcJava
 Copy-Item -Recurse (Join-Path $root 'app\src\main\assets\films') -Destination $srcAssets
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $src
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'shared-film.json'), (Join-Path $PSScriptRoot 'check-shared-film.ps1'), (Join-Path $PSScriptRoot 'update-shared-film.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination $srcDesktop
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'shared-film.json'), (Join-Path $PSScriptRoot 'check-shared-film.ps1'), (Join-Path $PSScriptRoot 'update-shared-film.ps1'), (Join-Path $PSScriptRoot 'test-package-icon.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination $srcDesktop
 Compress-Archive -Path (Join-Path $src '*') -DestinationPath (Join-Path $input 'darkroom-source.zip')
 $tests = @(Get-ChildItem (Join-Path $PSScriptRoot 'test') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
 & $javac -encoding UTF-8 -cp $classes -d $testClasses $tests
@@ -77,5 +80,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
     --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination (Join-Path $Output 'Darkroom')
+Copy-Item -LiteralPath $icon -Destination (Join-Path $Output 'Darkroom\Darkroom-camera-f5d50ed3.ico')
+& (Join-Path $PSScriptRoot 'test-package-icon.ps1') -AppDirectory (Join-Path $Output 'Darkroom')
 Compress-Archive -Path (Join-Path $Output 'Darkroom') -DestinationPath (Join-Path $Output 'Darkroom-Windows.zip')
 Write-Output "Ready: $Output\Darkroom-Windows.zip"

@@ -1,8 +1,10 @@
 # Darkroom for Windows
 
 The Windows app develops full-resolution JPEGs and supported camera RAW files into
-new JPEGs. It uses the same `FilmLook`, film defaults and `.film` parser as the
-camera app. The original files are never modified or overwritten.
+new JPEGs. It is optimized for the Sony A7 (ILCE-7) and also supports JPEGs and
+RAW files from other cameras, depending on their format and encoding. It uses
+the camera app's film engine, defaults and `.film` parser. Original files are
+never modified or overwritten.
 
 ## Use
 
@@ -12,12 +14,13 @@ onto the list, or use **Add photos**. Choose a film for each row, or select a
 film and click **Apply to all**. Choose an existing output folder and click
 **Develop**. Existing output names are preserved by adding a number.
 
-The executable and window use the Darkroom camera icon. To create a shortcut
+The executable and window use the red Darkroom camera icon. To create a shortcut
 with that icon, run **Create desktop shortcut.cmd** in the extracted Darkroom
 folder, then right-click the shortcut to pin it to Start or the taskbar. If you
-previously pinned an older copy, unpin it and pin the new shortcut instead.
-Windows may cache an older icon; signing out and back in can refresh it. Keep
-the extracted app folder in place so the shortcut continues to work.
+previously pinned an older copy, close Darkroom, unpin the old shortcut and pin
+the new one instead. Windows may cache an older icon; signing out and back in
+can refresh it. Keep the extracted app folder in place so the shortcut and its
+icon continue to work.
 
 Select one or more photos using the same film and click **Film settings** to
 adjust highlight tone, shadow tone, grain, detail, halation, contrast, saturation
@@ -63,10 +66,9 @@ normalized to LF). The Windows build rejects changed, missing or extra profiles
 and changed shared code. The checked-in snapshot means clean checkouts and CI
 do not need private cross-repository credentials or Git history to build.
 
-The current pin `f26a0e7bb70abb241ac9164ac8335b21ceba1567` is a camera
-repository commit containing the shared pure-Java `FilmStock.read` parser.
-Android-specific loading remains in the camera app's `FilmCatalog`. The pinned
-engine, parser and profiles are unchanged from the previous Windows snapshot.
+The manifest identifies the camera repository commit containing the shared
+pure-Java `FilmStock.read` parser. Android-specific loading remains in the
+camera app's `FilmCatalog`.
 
 To update, fetch the original camera repository into this Windows checkout,
 select and review an exact commit containing the shared pure-Java parser, then

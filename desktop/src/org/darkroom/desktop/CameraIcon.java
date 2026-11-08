@@ -47,7 +47,24 @@ public final class CameraIcon {
         for (int i = 0; i < SIZES.length; i++) {
             BufferedImage image = scaled(source, SIZES[i]);
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            if (!ImageIO.write(image, "png", bytes)) throw new IOException("PNG encoder unavailable");
+            DataOutputStream frame = new DataOutputStream(bytes);
+            int size = SIZES[i];
+            int maskStride = ((size + 31) / 32) * 4;
+            little32(frame, 40);
+            little32(frame, size); little32(frame, size * 2);
+            little16(frame, 1); little16(frame, 32);
+            little32(frame, 0); little32(frame, size * size * 4 + maskStride * size);
+            little32(frame, 0); little32(frame, 0); little32(frame, 0); little32(frame, 0);
+            for (int y = size - 1; y >= 0; y--) {
+                for (int x = 0; x < size; x++) {
+                    int argb = image.getRGB(x, y);
+                    frame.writeByte(argb);
+                    frame.writeByte(argb >>> 8);
+                    frame.writeByte(argb >>> 16);
+                    frame.writeByte(argb >>> 24);
+                }
+            }
+            frame.write(new byte[maskStride * size]);
             frames[i] = bytes.toByteArray();
         }
         try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(Path.of(args[1])))) {
