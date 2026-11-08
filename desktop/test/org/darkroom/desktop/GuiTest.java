@@ -97,6 +97,25 @@ public class GuiTest {
                     timer.start();
                     button(frame, "Film settings").doClick();
                     if (!"Custom".equals(table.getValueAt(0, 2))) throw new AssertionError("slider setting not applied");
+                    FilmStock selectedFilm = (FilmStock) combo.getSelectedItem();
+                    FilmStock rowFilm = (FilmStock) table.getValueAt(0, 1);
+                    Field filmsField = frame.getClass().getDeclaredField("films");
+                    filmsField.setAccessible(true);
+                    filmsField.set(frame, Profiles.load(null));
+                    Method refresh = frame.getClass().getDeclaredMethod("updateFilms");
+                    refresh.setAccessible(true);
+                    refresh.invoke(frame);
+                    if (!((FilmStock) combo.getSelectedItem()).id.equals(selectedFilm.id))
+                        throw new AssertionError("batch film selection not preserved");
+                    if (!((FilmStock) table.getValueAt(0, 1)).id.equals(rowFilm.id)
+                            || !"Custom".equals(table.getValueAt(0, 2)))
+                        throw new AssertionError("photo film or settings not preserved");
+                    JComboBox<?> editor = (JComboBox<?>) ((DefaultCellEditor) table.getColumnModel()
+                        .getColumn(1).getCellEditor()).getComponent();
+                    for (int i = 0; i < combo.getItemCount(); i++) {
+                        if (!((FilmStock) combo.getItemAt(i)).id.equals(((FilmStock) editor.getItemAt(i)).id))
+                            throw new AssertionError("photo and batch pickers have different ordering");
+                    }
                     button(frame, "Develop").doClick();
                 } catch (Exception e) { throw new RuntimeException(e); }
             });

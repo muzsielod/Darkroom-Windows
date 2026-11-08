@@ -6,9 +6,9 @@ RAW files from other cameras, depending on their format and encoding. It uses
 the camera app's film engine, defaults and `.film` parser. Original files are
 never modified or overwritten.
 
-The built-in selection includes HP5 Plus 400-inspired monochrome and
-UltraMax 400-inspired color looks. These are reference-inspired starting points,
-not calibrated reproductions of the films.
+The 22 built-in looks are starting points inspired by film stocks, not
+calibrated reproductions. They can be refined as better references become
+available.
 
 ## Use
 
@@ -17,6 +17,8 @@ No Java installation is required for the packaged app. Drag JPEG or RAW photos
 onto the list, or use **Add photos**. Choose a film for each row, or select a
 film and click **Apply to all**. Choose an existing output folder and click
 **Develop**. Existing output names are preserved by adding a number.
+Built-in and custom films are listed together alphabetically by name, ignoring
+case; equal names are ordered consistently by name and film ID.
 
 The executable and window use the red Darkroom camera icon. To create a shortcut
 with that icon, run **Create desktop shortcut.cmd** in the extracted Darkroom

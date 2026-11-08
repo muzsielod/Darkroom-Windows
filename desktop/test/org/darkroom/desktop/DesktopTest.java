@@ -18,7 +18,14 @@ public class DesktopTest {
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
     public static void main(String[] args) throws Exception {
         List<FilmStock> films = Profiles.load(null);
-        check(films.size() == 8, "eight built-in profiles");
+        List<String> expectedIds = Arrays.asList("apx100", "cine400d", "cine800t", "colorplus200",
+            "ektar100", "fp4plus125", "gold200", "hp5plus400", "kodachrome64", "lomo800",
+            "plusx125", "portra400", "pro400h", "provia100f", "superia400", "tmax400",
+            "trix400", "ultramax400", "velvia50", "vision250d", "vista100", "vista200");
+        check(films.size() == expectedIds.size(), "22 built-in profiles");
+        for (String id : expectedIds) {
+            check(films.stream().anyMatch(f -> f.id.equals(id)), "missing built-in profile: " + id);
+        }
         FilmStock hp5 = films.stream().filter(f -> f.id.equals("hp5plus400")).findFirst()
             .orElseThrow(() -> new AssertionError("HP5 Plus 400 missing"));
         FilmStock ultramax = films.stream().filter(f -> f.id.equals("ultramax400")).findFirst()
@@ -33,6 +40,18 @@ public class DesktopTest {
             check(overridden.size() == films.size(), "override keeps film count");
             check(overridden.stream().anyMatch(f -> f.id.equals("gold200") && f.name.equals("Custom Gold") && f.contrast == 1.5),
                 "camera-format custom film overrides built-in");
+            Files.write(custom.resolve("alpha-b.film"), "name=alpha\norder=1\n".getBytes(StandardCharsets.US_ASCII));
+            Files.write(custom.resolve("alpha-a.film"), "name=alpha\norder=999\n".getBytes(StandardCharsets.US_ASCII));
+            Files.write(custom.resolve("upper.film"), "name=Alpha\norder=999\n".getBytes(StandardCharsets.US_ASCII));
+            List<FilmStock> sorted = Profiles.load(custom);
+            List<String> alphaIds = new java.util.ArrayList<>();
+            for (FilmStock stock : sorted) if (stock.name.equalsIgnoreCase("alpha")) alphaIds.add(stock.id);
+            check(alphaIds.equals(Arrays.asList("upper", "alpha-a", "alpha-b")),
+                "case-insensitive sorting and deterministic name/ID ties");
+            for (int i = 1; i < sorted.size(); i++) {
+                check(String.CASE_INSENSITIVE_ORDER.compare(sorted.get(i - 1).name, sorted.get(i).name) <= 0,
+                    "built-in and custom films sorted together");
+            }
             Files.write(custom.resolve("bad.film"), "highlightRolloff=101\n".getBytes(StandardCharsets.US_ASCII));
             try { Profiles.load(custom); throw new AssertionError("invalid film accepted"); }
             catch (IOException expected) { check(expected.getMessage().contains("bad.film"), "invalid film error"); }

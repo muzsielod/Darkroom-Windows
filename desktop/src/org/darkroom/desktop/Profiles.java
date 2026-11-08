@@ -42,7 +42,8 @@ final class Profiles {
         }
         if (result.isEmpty()) throw new IOException("No film profiles found");
         List<FilmStock> films = new ArrayList<>(result.values());
-        Collections.sort(films, Comparator.comparingInt((FilmStock f) -> f.order).thenComparing(f -> f.name));
+        Collections.sort(films, Comparator.comparing((FilmStock f) -> f.name, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(f -> f.name).thenComparing(f -> f.id));
         return films;
     }
 

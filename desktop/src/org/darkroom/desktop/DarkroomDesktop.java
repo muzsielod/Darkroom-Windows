@@ -157,8 +157,17 @@ public final class DarkroomDesktop extends JFrame {
     }
 
     private void updateFilms() {
+        FilmStock selectedFilm = (FilmStock) batchFilm.getSelectedItem();
         batchFilm.removeAllItems();
         for (FilmStock film : films) batchFilm.addItem(film);
+        if (selectedFilm != null) {
+            for (FilmStock film : films) {
+                if (film.id.equals(selectedFilm.id)) {
+                    batchFilm.setSelectedItem(film);
+                    break;
+                }
+            }
+        }
         batchFilm.setRenderer(new FilmRenderer());
         JComboBox<FilmStock> editor = new JComboBox<>(films.toArray(new FilmStock[0]));
         editor.setRenderer(new FilmRenderer());
@@ -174,7 +183,8 @@ public final class DarkroomDesktop extends JFrame {
         for (Row row : rows) {
             FilmStock replacement = null;
             for (FilmStock film : films) if (film.id.equals(row.film.id)) replacement = film;
-            row.setFilm(replacement != null ? replacement : films.get(0));
+            if (replacement != null) row.film = replacement;
+            else row.setFilm(films.get(0));
         }
         model.fireTableDataChanged();
     }
