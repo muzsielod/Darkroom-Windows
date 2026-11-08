@@ -58,6 +58,19 @@ public class GuiTest {
                     JTable table = (JTable) field(frame, "table");
                     if (table.getRowCount() != 1) throw new AssertionError("photo not queued");
                     JComboBox<?> combo = (JComboBox<?>) field(frame, "batchFilm");
+                    for (String id : new String[] {"hp5plus400", "ultramax400"}) {
+                        boolean found = false;
+                        for (int i = 0; i < combo.getItemCount(); i++) {
+                            FilmStock stock = (FilmStock) combo.getItemAt(i);
+                            if (!stock.id.equals(id)) continue;
+                            combo.setSelectedIndex(i);
+                            button(frame, "Apply to all").doClick();
+                            if (table.getValueAt(0, 1) != stock) throw new AssertionError("film not applied: " + id);
+                            found = true;
+                            break;
+                        }
+                        if (!found) throw new AssertionError("film missing from picker: " + id);
+                    }
                     combo.setSelectedIndex(1);
                     button(frame, "Apply to all").doClick();
                     if (table.getValueAt(0, 1) != combo.getSelectedItem()) throw new AssertionError("batch film not applied");

@@ -1,5 +1,5 @@
 {
-    "sourceCommit":  "f26a0e7bb70abb241ac9164ac8335b21ceba1567",
+    "sourceCommit":  "2ed84ae8b66020a4d84c29e8b3c790d98dabdf00",
     "files":  [
                   {
                       "path":  "app/src/main/java/org/darkroom/FilmLook.java",
@@ -26,12 +26,20 @@
                       "sha256":  "efa8607977ca21499eff654d92a6fca6ca8f11303d75773d6b6408d37fa332f4"
                   },
                   {
+                      "path":  "app/src/main/assets/films/hp5plus400.film",
+                      "sha256":  "794c7a2cdcd8475dd42156c295638bc1e74d525618f7ef7644193c890a9eff1f"
+                  },
+                  {
                       "path":  "app/src/main/assets/films/portra400.film",
                       "sha256":  "79b1142000632018d5425f38f3c00fb4f922f3bc3ac08f2f5561c539dcf93702"
                   },
                   {
                       "path":  "app/src/main/assets/films/tmax400.film",
                       "sha256":  "fb9066174028755071cb932b5a97eee03aaf87dc8f0f85b7b8e61d562317fa26"
+                  },
+                  {
+                      "path":  "app/src/main/assets/films/ultramax400.film",
+                      "sha256":  "35cf9f20bf8a88f37e0862a4071e2446eb1ffc96e203801a98b3c481ff7a0c3c"
                   },
                   {
                       "path":  "app/src/main/assets/films/vista100.film",

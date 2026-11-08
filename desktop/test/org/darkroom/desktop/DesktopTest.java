@@ -18,13 +18,19 @@ public class DesktopTest {
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
     public static void main(String[] args) throws Exception {
         List<FilmStock> films = Profiles.load(null);
-        check(films.size() == 6, "six built-in profiles");
+        check(films.size() == 8, "eight built-in profiles");
+        FilmStock hp5 = films.stream().filter(f -> f.id.equals("hp5plus400")).findFirst()
+            .orElseThrow(() -> new AssertionError("HP5 Plus 400 missing"));
+        FilmStock ultramax = films.stream().filter(f -> f.id.equals("ultramax400")).findFirst()
+            .orElseThrow(() -> new AssertionError("UltraMax 400 missing"));
+        check(hp5.name.equals("HP5 Plus 400") && hp5.bw, "HP5 Plus is monochrome");
+        check(ultramax.name.equals("UltraMax 400") && !ultramax.bw, "UltraMax is color");
         Path temp = Files.createTempDirectory("darkroom-test-");
         try {
             Path custom = Files.createDirectory(temp.resolve("custom"));
             Files.write(custom.resolve("gold200.film"), "name=Custom Gold\ncontrast=1.5\n".getBytes(StandardCharsets.US_ASCII));
             List<FilmStock> overridden = Profiles.load(custom);
-            check(overridden.size() == 6, "override keeps film count");
+            check(overridden.size() == films.size(), "override keeps film count");
             check(overridden.stream().anyMatch(f -> f.id.equals("gold200") && f.name.equals("Custom Gold") && f.contrast == 1.5),
                 "camera-format custom film overrides built-in");
             Files.write(custom.resolve("bad.film"), "highlightRolloff=101\n".getBytes(StandardCharsets.US_ASCII));
@@ -44,6 +50,12 @@ public class DesktopTest {
                 Path result = Processor.develop(input, film, DevelopSettings.forStock(film), temp, temp.resolve("missing.exe"));
                 BufferedImage img = ImageIO.read(result.toFile());
                 check(img != null && img.getWidth() == 80 && img.getHeight() == 60, "full-resolution JPEG output");
+                if (film.id.equals("hp5plus400") || film.id.equals("ultramax400")) {
+                    int pixel = img.getRGB(40, 30);
+                    int r = (pixel >>> 16) & 255, g = (pixel >>> 8) & 255, b = pixel & 255;
+                    if (film.bw) check(Math.abs(r - g) <= 2 && Math.abs(g - b) <= 2, "HP5 output is monochrome");
+                    else check(Math.abs(r - g) > 5 || Math.abs(g - b) > 5, "UltraMax output retains color");
+                }
             }
             FilmStock film = films.get(0);
             DevelopSettings altered = DevelopSettings.forStock(film);

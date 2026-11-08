@@ -6,6 +6,10 @@ RAW files from other cameras, depending on their format and encoding. It uses
 the camera app's film engine, defaults and `.film` parser. Original files are
 never modified or overwritten.
 
+The built-in selection includes HP5 Plus 400-inspired monochrome and
+UltraMax 400-inspired color looks. These are reference-inspired starting points,
+not calibrated reproductions of the films.
+
 ## Use
 
 Extract the complete `Darkroom-Windows.zip` folder and open `Darkroom\Darkroom.exe`.
