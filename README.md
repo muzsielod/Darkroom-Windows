@@ -1,8 +1,12 @@
-# Darkroom
+# Darkroom for Windows
 
-For the separate Windows batch processor, including full-resolution JPEG and
-supported RAW input, see [desktop/README.md](desktop/README.md). Camera and PC
-share the built-in film profiles and can exchange custom `.film` files.
+This repository contains the Windows batch processor. For installation, RAW
+support, film sharing and build instructions, see [desktop/README.md](desktop/README.md).
+The Android files and history retained here provide the pinned shared film
+snapshot and historical context; the camera app is maintained separately in
+the Darkroom camera repository.
+
+## Historical camera documentation
 
 Darkroom develops JPEGs on compatible Sony Android cameras into film-inspired images.
 It preserves the original JPEG and writes a separate `DRKxxxxx.JPG` alongside it.

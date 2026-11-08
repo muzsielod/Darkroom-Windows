@@ -44,14 +44,52 @@ link are camera-app features and are not applied here.
 
 ## Share films with the camera
 
-The built-in profiles are packaged directly from `app/src/main/assets/films`, not
-maintained separately. Choose **Custom film folder** to load `.film` files from a
+The built-in profiles come from the pinned shared snapshot described below.
+Choose **Custom film folder** to load `.film` files from a
 folder on the PC. A custom file with the same filename/ID as a built-in replaces it.
 Copy the same `.film` file to `Darkroom/films` on the camera card to use it there.
 Camera-specific white balance and Creative Style linking are not applied to PC
 files. Film settings initially use each profile's defaults on the PC; saved
 camera sliders are not transferred. Invalid profiles are reported rather than
 silently skipped.
+
+### Maintaining the shared snapshot
+
+The camera repository is the intended upstream for shared film changes. This
+repository retains an in-tree snapshot of `FilmLook.java`, `DevelopSettings.java`,
+`FilmStock.java` and every built-in `.film` file. `desktop/shared-film.json`
+records its exact source commit and SHA-256 for each file (UTF-8 text with CRLF
+normalized to LF). The Windows build rejects changed, missing or extra profiles
+and changed shared code. The checked-in snapshot means clean checkouts and CI
+do not need private cross-repository credentials or Git history to build.
+
+The initial pin `fa3831b2eb496b7d95b20cd222077267d28d2d19` is the Windows
+branch commit in the original Darkroom repository. Its engine and profiles
+match camera commit `7e749449c94fde0f9587542ba52548ee695124b5`; its parser
+was extracted from Android-specific loading into `FilmStock.read` and
+`FilmCatalog`. That parser extraction has not yet been incorporated into the
+camera branch. Until it is, the camera branch cannot be used directly as the
+source for a complete shared snapshot.
+
+To update, fetch the original camera repository into this Windows checkout,
+select and review an exact commit containing the shared pure-Java parser, then
+run:
+
+```powershell
+git fetch https://github.com/muzsielod/Darkroom.git <camera-branch>
+.\desktop\update-shared-film.ps1 -Commit <full-40-character-commit>
+git diff
+```
+
+The update script requires the selected commit locally, verifies the existing
+snapshot, extracts the shared files, rejects an Android-dependent parser, and
+updates the manifest. Review the commit's provenance and the complete diff,
+run the Windows tests and the camera's tests, then commit the snapshot and
+manifest together. Land Windows-origin shared changes in the camera project
+first; don't maintain independent changes in both copies. Checking for newer
+camera commits and applying updates is manual: the pin prevents unnoticed
+local drift but does not automatically alert maintainers to upstream changes.
+The packaged source archive includes the snapshot and these scripts.
 
 ## Build on Windows
 

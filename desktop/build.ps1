@@ -8,6 +8,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+& (Join-Path $PSScriptRoot 'check-shared-film.ps1')
 $javac = Join-Path $Jdk 'bin\javac.exe'
 $java = Join-Path $Jdk 'bin\java.exe'
 $jar = Join-Path $Jdk 'bin\jar.exe'
@@ -63,7 +64,7 @@ Copy-Item -Recurse (Join-Path $PSScriptRoot 'src'), (Join-Path $PSScriptRoot 'te
 Copy-Item -LiteralPath $shared -Destination $srcJava
 Copy-Item -Recurse (Join-Path $root 'app\src\main\assets\films') -Destination $srcAssets
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $src
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination $srcDesktop
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'shared-film.json'), (Join-Path $PSScriptRoot 'check-shared-film.ps1'), (Join-Path $PSScriptRoot 'update-shared-film.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination $srcDesktop
 Compress-Archive -Path (Join-Path $src '*') -DestinationPath (Join-Path $input 'darkroom-source.zip')
 $tests = @(Get-ChildItem (Join-Path $PSScriptRoot 'test') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
 & $javac -encoding UTF-8 -cp $classes -d $testClasses $tests
