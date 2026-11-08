@@ -63,13 +63,10 @@ normalized to LF). The Windows build rejects changed, missing or extra profiles
 and changed shared code. The checked-in snapshot means clean checkouts and CI
 do not need private cross-repository credentials or Git history to build.
 
-The initial pin `fa3831b2eb496b7d95b20cd222077267d28d2d19` is the Windows
-branch commit in the original Darkroom repository. Its engine and profiles
-match camera commit `7e749449c94fde0f9587542ba52548ee695124b5`; its parser
-was extracted from Android-specific loading into `FilmStock.read` and
-`FilmCatalog`. That parser extraction has not yet been incorporated into the
-camera branch. Until it is, the camera branch cannot be used directly as the
-source for a complete shared snapshot.
+The current pin `f26a0e7bb70abb241ac9164ac8335b21ceba1567` is a camera
+repository commit containing the shared pure-Java `FilmStock.read` parser.
+Android-specific loading remains in the camera app's `FilmCatalog`. The pinned
+engine, parser and profiles are unchanged from the previous Windows snapshot.
 
 To update, fetch the original camera repository into this Windows checkout,
 select and review an exact commit containing the shared pure-Java parser, then
