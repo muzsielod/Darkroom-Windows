@@ -43,6 +43,8 @@ public class GuiTest {
         try {
             Path photo = dir.resolve("photo.jpg");
             ImageIO.write(new BufferedImage(100, 80, BufferedImage.TYPE_INT_RGB), "jpeg", photo.toFile());
+            Path second = dir.resolve("second.jpg");
+            ImageIO.write(new BufferedImage(100, 80, BufferedImage.TYPE_INT_RGB), "jpeg", second.toFile());
             final Object[] app = new Object[1];
             SwingUtilities.invokeAndWait(() -> {
                 try {
@@ -57,6 +59,25 @@ public class GuiTest {
                     add.invoke(frame, Arrays.asList(photo.toFile()));
                     JTable table = (JTable) field(frame, "table");
                     if (table.getRowCount() != 1) throw new AssertionError("photo not queued");
+                    JCheckBox allBalance = (JCheckBox) field(frame, "batchWhiteBalance");
+                    if (allBalance.isSelected() || !Boolean.FALSE.equals(table.getValueAt(0, 3)))
+                        throw new AssertionError("auto white balance must default off");
+                    if (table.getColumnClass(3) != Boolean.class || !table.isCellEditable(0, 3))
+                        throw new AssertionError("per-photo checkbox missing");
+                    allBalance.doClick();
+                    if (!Boolean.TRUE.equals(table.getValueAt(0, 3)))
+                        throw new AssertionError("global white balance not applied");
+                    add.invoke(frame, Arrays.asList(second.toFile()));
+                    if (table.getRowCount() != 2 || !Boolean.TRUE.equals(table.getValueAt(1, 3)))
+                        throw new AssertionError("new photos should inherit global white balance");
+                    table.setValueAt(false, 1, 3);
+                    if (!Boolean.TRUE.equals(table.getValueAt(0, 3)) || !Boolean.FALSE.equals(table.getValueAt(1, 3)))
+                        throw new AssertionError("per-photo override not applied");
+                    allBalance.doClick();
+                    if (!Boolean.FALSE.equals(table.getValueAt(0, 3)) || !Boolean.FALSE.equals(table.getValueAt(1, 3)))
+                        throw new AssertionError("global white balance not cleared");
+                    allBalance.doClick();
+                    table.setValueAt(false, 1, 3);
                     JComboBox<?> combo = (JComboBox<?>) field(frame, "batchFilm");
                     for (String id : new String[] {"hp5plus400", "ultramax400"}) {
                         boolean found = false;
@@ -110,6 +131,8 @@ public class GuiTest {
                     if (!((FilmStock) table.getValueAt(0, 1)).id.equals(rowFilm.id)
                             || !"Custom".equals(table.getValueAt(0, 2)))
                         throw new AssertionError("photo film or settings not preserved");
+                    if (!Boolean.TRUE.equals(table.getValueAt(0, 3)) || !Boolean.FALSE.equals(table.getValueAt(1, 3)))
+                        throw new AssertionError("white balance selection not preserved");
                     JComboBox<?> editor = (JComboBox<?>) ((DefaultCellEditor) table.getColumnModel()
                         .getColumn(1).getCellEditor()).getComponent();
                     for (int i = 0; i < combo.getItemCount(); i++) {
@@ -135,6 +158,17 @@ public class GuiTest {
                 outputs = files.filter(p -> p.getFileName().toString().startsWith("photo-")).count();
             }
             if (outputs != 1) throw new AssertionError("developed JPEG missing");
+            Path firstResult, secondResult;
+            try (java.util.stream.Stream<Path> files = Files.list(dir)) {
+                firstResult = files.filter(p -> p.getFileName().toString().startsWith("photo-")).findFirst().orElseThrow();
+            }
+            try (java.util.stream.Stream<Path> files = Files.list(dir)) {
+                secondResult = files.filter(p -> p.getFileName().toString().startsWith("second-")).findFirst().orElseThrow();
+            }
+            String firstMetadata = new String(Files.readAllBytes(firstResult), java.nio.charset.StandardCharsets.ISO_8859_1);
+            String secondMetadata = new String(Files.readAllBytes(secondResult), java.nio.charset.StandardCharsets.ISO_8859_1);
+            if (!firstMetadata.contains("autoWhiteBalance=true") || secondMetadata.contains("autoWhiteBalance=true"))
+                throw new AssertionError("per-photo white balance lost in processing");
             SwingUtilities.invokeAndWait(() -> ((JFrame) app[0]).dispose());
             System.out.println("Desktop GUI batch test passed.");
         } finally {

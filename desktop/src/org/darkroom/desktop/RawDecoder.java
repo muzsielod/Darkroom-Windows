@@ -14,9 +14,14 @@ import java.util.concurrent.TimeUnit;
 
 final class RawDecoder {
     static BufferedImage decode(Path executable, Path source) throws IOException, InterruptedException {
+        return decode(executable, source, false);
+    }
+
+    static BufferedImage decode(Path executable, Path source, boolean autoWhiteBalance) throws IOException, InterruptedException {
         if (!Files.isRegularFile(executable))
             throw new IOException("RAW decoder not found: " + executable + ". Select dcraw.exe in the app.");
-        Process process = new ProcessBuilder(executable.toString(), "-c", "-w", source.toAbsolutePath().toString()).start();
+        Process process = new ProcessBuilder(executable.toString(), "-c", autoWhiteBalance ? "-a" : "-w",
+            source.toAbsolutePath().toString()).start();
         ByteArrayOutputStream errors = new ByteArrayOutputStream();
         Thread reader = new Thread(() -> {
             try (InputStream in = process.getErrorStream()) {

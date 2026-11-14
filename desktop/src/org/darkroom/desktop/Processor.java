@@ -28,6 +28,11 @@ final class Processor {
     }
 
     static Path develop(Path source, FilmStock stock, DevelopSettings settings, Path outputDir, Path decoder) throws IOException, InterruptedException {
+        return develop(source, stock, settings, outputDir, decoder, false);
+    }
+
+    static Path develop(Path source, FilmStock stock, DevelopSettings settings, Path outputDir, Path decoder,
+            boolean autoWhiteBalance) throws IOException, InterruptedException {
         if (!Files.isRegularFile(source)) throw new IOException("Cannot read photo: " + source);
         String name = source.getFileName().toString();
         String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
@@ -37,16 +42,18 @@ final class Processor {
             if (input == null) throw new IOException("Cannot decode JPEG: " + name);
             input = orient(input, jpegOrientation(source));
         } else {
-            input = RawDecoder.decode(decoder, source);
+            input = RawDecoder.decode(decoder, source, autoWhiteBalance);
         }
         int width = input.getWidth(), height = input.getHeight();
         if ((long) width * height > 150_000_000L) throw new IOException("Image is too large to process");
+        if (autoWhiteBalance && (extension.equals("jpg") || extension.equals("jpeg"))) AutoWhiteBalance.apply(input);
         String comment = "Darkroom film=" + stock.id.replaceAll("[^A-Za-z0-9_.-]", "_")
             + "; name=" + stock.name.replaceAll("[\\p{Cntrl};]", " ") + "; revision=" + stock.profileRevision
             + "; highlightTone=" + settings.highlightTone + "; shadowTone=" + settings.shadowTone
             + "; grain=" + settings.grain + "; detail=" + settings.detail + "; halation=" + settings.halation
             + "; contrast=" + settings.contrast + "; saturation=" + settings.saturation
             + "; highlightRolloff=" + settings.highlightRolloff + "; size=" + width + "x" + height;
+        if (autoWhiteBalance) comment += "; autoWhiteBalance=true";
         byte[] exif = extension.equals("jpg") || extension.equals("jpeg")
             ? DesktopExif.create(source.toFile(), comment, width, height) : null;
         FilmLook look = new FilmLook(stock, settings,

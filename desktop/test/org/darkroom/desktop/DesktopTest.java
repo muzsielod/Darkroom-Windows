@@ -35,6 +35,7 @@ public class DesktopTest {
         check(ultramax.name.equals("Kodak UltraMax 400") && !ultramax.bw, "UltraMax is color");
         Path temp = Files.createTempDirectory("darkroom-test-");
         try {
+            WhiteBalanceTest.run(temp);
             Path custom = Files.createDirectory(temp.resolve("custom"));
             Files.write(custom.resolve("gold200.film"), "name=Custom Gold\ncontrast=1.5\n".getBytes(StandardCharsets.US_ASCII));
             List<FilmStock> overridden = Profiles.load(custom);
@@ -120,12 +121,21 @@ public class DesktopTest {
                 byte[] before = java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(raw));
                 BufferedImage rawImage = RawDecoder.decode(decoder, raw);
                 check(rawImage.getWidth() == 6024 && rawImage.getHeight() == 4024, "Sony A7 full sensor resolution");
+                int rawPixel = rawImage.getRGB(3012, 2012);
                 rawImage = null;
+                BufferedImage autoRaw = RawDecoder.decode(decoder, raw, true);
+                check(autoRaw.getWidth() == 6024 && autoRaw.getHeight() == 4024, "auto white balance RAW resolution");
+                check(autoRaw.getRGB(3012, 2012) != rawPixel, "RAW auto white balance changes decoded output");
+                autoRaw = null;
                 Path developed = Processor.develop(raw, film, DevelopSettings.forStock(film), temp, decoder);
                 BufferedImage resultImage = ImageIO.read(developed.toFile());
                 check(resultImage.getWidth() == 6024 && resultImage.getHeight() == 4024, "Sony RAW developed resolution");
                 String rawMetadata = new String(Files.readAllBytes(developed), StandardCharsets.ISO_8859_1);
                 check(rawMetadata.contains("Darkroom film=" + film.id), "RAW output records film settings");
+                Path autoDeveloped = Processor.develop(raw, film, DevelopSettings.forStock(film), temp, decoder, true);
+                check(ImageIO.read(autoDeveloped.toFile()).getWidth() == 6024, "auto white balance RAW developed");
+                check(new String(Files.readAllBytes(autoDeveloped), StandardCharsets.ISO_8859_1)
+                    .contains("autoWhiteBalance=true"), "RAW auto white balance recorded");
                 check(Arrays.equals(before, java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(raw))),
                     "RAW input unchanged");
                 try { RawDecoder.decode(decoder, invalid); throw new AssertionError("invalid RAW accepted"); }

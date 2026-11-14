@@ -20,6 +20,17 @@ film and click **Apply to all**. Choose an existing output folder and click
 Built-in and custom films are listed together alphabetically by name, ignoring
 case; equal names are ordered consistently by name and film ID.
 
+**Auto white balance for all** applies the checkbox's setting to the current
+batch and photos added later. Each photo's **Auto white balance** checkbox can
+then override it. The option starts off each time the app opens and is applied
+before the film look. Changing film does not reset it.
+
+For RAW files, the decoder estimates white balance from the sensor data instead
+of using the camera's white balance. For JPEGs, Darkroom estimates and corrects
+color cast from the rendered image; it cannot recover the original RAW data or
+clipped colors. Automatic estimates can be inaccurate for strongly colored or
+unusual scenes, so leave it off if you prefer the original rendering.
+
 The executable and window use the red Darkroom camera icon. To create a shortcut
 with that icon, run **Create desktop shortcut.cmd** in the extracted Darkroom
 folder, then right-click the shortcut to pin it to Start or the taskbar. If you

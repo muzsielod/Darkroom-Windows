@@ -27,6 +27,7 @@ public final class DarkroomDesktop extends JFrame {
     private final Model model = new Model();
     private final JTable table = new JTable(model);
     private final JComboBox<FilmStock> batchFilm = new JComboBox<>();
+    private final JCheckBox batchWhiteBalance = new JCheckBox("Auto white balance for all");
     private final JTextField output = new JTextField(32);
     private final JLabel status = new JLabel("Drop JPEG or RAW photos here, or choose Add photos.");
     private final JProgressBar progress = new JProgressBar();
@@ -37,12 +38,15 @@ public final class DarkroomDesktop extends JFrame {
         final Path path;
         FilmStock film;
         DevelopSettings settings;
-        Row(Path path, FilmStock film) {
+        boolean autoWhiteBalance;
+        Row(Path path, FilmStock film, boolean autoWhiteBalance) {
             this.path = path;
+            this.autoWhiteBalance = autoWhiteBalance;
             setFilm(film);
         }
-        Row(Path path, FilmStock film, DevelopSettings settings) {
+        Row(Path path, FilmStock film, DevelopSettings settings, boolean autoWhiteBalance) {
             this.path = path; this.film = film; this.settings = FilmSettings.copy(settings);
+            this.autoWhiteBalance = autoWhiteBalance;
         }
         void setFilm(FilmStock film) {
             this.film = film;
@@ -100,6 +104,14 @@ public final class DarkroomDesktop extends JFrame {
             model.fireTableDataChanged();
         });
         addButton(top, "Film settings", this::editSettings);
+        batchWhiteBalance.setToolTipText("Apply automatic white balance to all photos and newly added photos");
+        batchWhiteBalance.addActionListener(e -> {
+            if (table.isEditing() && !table.getCellEditor().stopCellEditing()) return;
+            for (Row row : rows) row.autoWhiteBalance = batchWhiteBalance.isSelected();
+            model.fireTableDataChanged();
+        });
+        top.add(batchWhiteBalance);
+        controls.add(batchWhiteBalance);
         add(top, BorderLayout.NORTH);
         table.setRowHeight(26);
         table.setFillsViewportHeight(true);
@@ -207,7 +219,7 @@ public final class DarkroomDesktop extends JFrame {
             if (!Files.isRegularFile(path) || !Processor.accepts(path)) { rejected++; continue; }
             boolean present = false;
             for (Row row : rows) if (row.path.equals(path)) { present = true; break; }
-            if (!present) { rows.add(new Row(path, (FilmStock) batchFilm.getSelectedItem())); added++; }
+            if (!present) { rows.add(new Row(path, (FilmStock) batchFilm.getSelectedItem(), batchWhiteBalance.isSelected())); added++; }
         }
         model.fireTableDataChanged();
         status.setText("Added " + added + " photo(s)." + (rejected > 0 ? " Unsupported or non-file items: " + rejected : ""));
@@ -296,7 +308,7 @@ public final class DarkroomDesktop extends JFrame {
         } catch (RuntimeException | IOException e) { showError("Invalid output folder", e); return; }
         prefs.put("output", folder.toString());
         final List<Row> jobs = new ArrayList<>();
-        for (Row row : rows) jobs.add(new Row(row.path, row.film, row.settings));
+        for (Row row : rows) jobs.add(new Row(row.path, row.film, row.settings, row.autoWhiteBalance));
         for (JComponent control : controls) control.setEnabled(false);
         progress.setMinimum(0); progress.setMaximum(jobs.size()); progress.setValue(0);
         new SwingWorker<List<String>, String>() {
@@ -305,7 +317,7 @@ public final class DarkroomDesktop extends JFrame {
                 int done = 0;
                 for (Row job : jobs) {
                     publish("Developing " + job.path.getFileName() + " with " + job.film.name);
-                    try { Processor.develop(job.path, job.film, job.settings, folder, decoder); }
+                    try { Processor.develop(job.path, job.film, job.settings, folder, decoder, job.autoWhiteBalance); }
                     catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         failures.add(job.path.getFileName() + ": interrupted; remaining photos were not processed");
@@ -336,16 +348,22 @@ public final class DarkroomDesktop extends JFrame {
     }
     private final class Model extends AbstractTableModel {
         public int getRowCount() { return rows.size(); }
-        public int getColumnCount() { return 3; }
-        public String getColumnName(int col) { return col == 0 ? "Photo" : col == 1 ? "Film (click to change)" : "Settings"; }
+        public int getColumnCount() { return 4; }
+        public String getColumnName(int col) {
+            return col == 0 ? "Photo" : col == 1 ? "Film (click to change)" : col == 2 ? "Settings" : "Auto white balance";
+        }
+        public Class<?> getColumnClass(int col) { return col == 3 ? Boolean.class : Object.class; }
         public Object getValueAt(int row, int col) {
             Row item = rows.get(row);
-            return col == 0 ? item.path.toString() : col == 1 ? item.film :
+            return col == 0 ? item.path.toString() : col == 1 ? item.film : col == 3 ? item.autoWhiteBalance :
                 java.util.Arrays.equals(FilmSettings.values(item.settings), FilmSettings.values(DevelopSettings.forStock(item.film))) ? "Default" : "Custom";
         }
-        public boolean isCellEditable(int row, int col) { return col == 1; }
+        public boolean isCellEditable(int row, int col) { return col == 1 || col == 3; }
         public void setValueAt(Object value, int row, int col) {
-            if (value instanceof FilmStock) { rows.get(row).setFilm((FilmStock) value); fireTableRowsUpdated(row, row); }
+            if (col == 1 && value instanceof FilmStock) rows.get(row).setFilm((FilmStock) value);
+            else if (col == 3 && value instanceof Boolean) rows.get(row).autoWhiteBalance = (Boolean) value;
+            else return;
+            fireTableRowsUpdated(row, row);
         }
     }
     public static void main(String[] args) {
