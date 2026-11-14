@@ -31,7 +31,7 @@ $classes = Join-Path $Output 'classes'
 $input = Join-Path $Output 'input'
 $testClasses = Join-Path $Output 'test-classes'
 New-Item -ItemType Directory -Force $classes, $input, $testClasses | Out-Null
-$shared = @('FilmStock.java', 'FilmLook.java', 'DevelopSettings.java') | ForEach-Object {
+$shared = @('FilmStock.java', 'FilmLook.java', 'DevelopSettings.java', 'JpegExif.java') | ForEach-Object {
     Join-Path $root "app\src\main\java\org\darkroom\$_"
 }
 $sources = @(Get-ChildItem (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }) + $shared

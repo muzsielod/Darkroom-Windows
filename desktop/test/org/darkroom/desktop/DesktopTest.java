@@ -17,12 +17,13 @@ import org.darkroom.FilmStock;
 public class DesktopTest {
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
     public static void main(String[] args) throws Exception {
+        FilmEngineTest.run();
         List<FilmStock> films = Profiles.load(null);
-        List<String> expectedIds = Arrays.asList("apx100", "cine400d", "cine800t", "colorplus200",
-            "ektar100", "fp4plus125", "gold200", "hp5plus400", "kodachrome64", "lomo800",
-            "plusx125", "portra400", "pro400h", "provia100f", "superia400", "tmax400",
+        List<String> expectedIds = Arrays.asList("acros100ii", "apx100", "cine400d", "cine800t", "colorplus200",
+            "delta3200", "ektar100", "fp4plus125", "gold200", "hp5plus400", "kodachrome64", "lomo800",
+            "plusx125", "portra160", "portra400", "portra800", "pro400h", "provia100f", "superia400", "tmax400",
             "trix400", "ultramax400", "velvia50", "vision250d", "vista100", "vista200");
-        check(films.size() == expectedIds.size(), "22 built-in profiles");
+        check(films.size() == expectedIds.size(), "26 built-in profiles");
         for (String id : expectedIds) {
             check(films.stream().anyMatch(f -> f.id.equals(id)), "missing built-in profile: " + id);
         }
@@ -30,8 +31,8 @@ public class DesktopTest {
             .orElseThrow(() -> new AssertionError("HP5 Plus 400 missing"));
         FilmStock ultramax = films.stream().filter(f -> f.id.equals("ultramax400")).findFirst()
             .orElseThrow(() -> new AssertionError("UltraMax 400 missing"));
-        check(hp5.name.equals("HP5 Plus 400") && hp5.bw, "HP5 Plus is monochrome");
-        check(ultramax.name.equals("UltraMax 400") && !ultramax.bw, "UltraMax is color");
+        check(hp5.name.equals("Ilford HP5 Plus 400") && hp5.bw, "HP5 Plus is monochrome");
+        check(ultramax.name.equals("Kodak UltraMax 400") && !ultramax.bw, "UltraMax is color");
         Path temp = Files.createTempDirectory("darkroom-test-");
         try {
             Path custom = Files.createDirectory(temp.resolve("custom"));
@@ -99,8 +100,16 @@ public class DesktopTest {
             rotated.write(original, 2, original.length - 2);
             Path portrait = temp.resolve("portrait.jpg");
             Files.write(portrait, rotated.toByteArray());
-            BufferedImage upright = ImageIO.read(Processor.develop(portrait, film, DevelopSettings.forStock(film), temp, temp.resolve("missing.exe")).toFile());
+            Path developedPortrait = Processor.develop(portrait, film, DevelopSettings.forStock(film), temp, temp.resolve("missing.exe"));
+            BufferedImage upright = ImageIO.read(developedPortrait.toFile());
             check(upright.getWidth() == 60 && upright.getHeight() == 80, "JPEG EXIF rotation");
+            java.lang.reflect.Method orientation = Processor.class.getDeclaredMethod("jpegOrientation", Path.class);
+            orientation.setAccessible(true);
+            check(((Integer) orientation.invoke(null, developedPortrait)) == 1, "output orientation normalized");
+            String metadata = new String(Files.readAllBytes(developedPortrait), StandardCharsets.ISO_8859_1);
+            check(metadata.contains("Exif\0\0") && metadata.contains("Darkroom film=" + film.id)
+                && metadata.contains("; size=60x80"), "EXIF and film metadata included");
+            MetadataTest.run(temp, film);
             Path invalid = temp.resolve("invalid.arw");
             Files.write(invalid, new byte[] {1, 2, 3});
             try { Processor.develop(invalid, film, DevelopSettings.forStock(film), temp, temp.resolve("missing.exe")); throw new AssertionError("missing decoder accepted"); }
@@ -115,6 +124,8 @@ public class DesktopTest {
                 Path developed = Processor.develop(raw, film, DevelopSettings.forStock(film), temp, decoder);
                 BufferedImage resultImage = ImageIO.read(developed.toFile());
                 check(resultImage.getWidth() == 6024 && resultImage.getHeight() == 4024, "Sony RAW developed resolution");
+                String rawMetadata = new String(Files.readAllBytes(developed), StandardCharsets.ISO_8859_1);
+                check(rawMetadata.contains("Darkroom film=" + film.id), "RAW output records film settings");
                 check(Arrays.equals(before, java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(raw))),
                     "RAW input unchanged");
                 try { RawDecoder.decode(decoder, invalid); throw new AssertionError("invalid RAW accepted"); }

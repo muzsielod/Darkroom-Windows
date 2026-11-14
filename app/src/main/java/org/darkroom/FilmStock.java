@@ -17,6 +17,12 @@ public class FilmStock {
     public double gammaR = 1.0, gammaG = 1.0, gammaB = 1.0;      // <1 brightens that channel
     public double shadowR, shadowG, shadowB;                       // tint added in shadows (0..1 scale)
     public double highR, highG, highB;                             // tint added in highlights
+    public double mixRG, mixRB, mixGR, mixGB, mixBR, mixBG;        // share of one channel mixed into another
+    public double satShadow, satHigh;                              // saturation change in shadows/highlights (-1..1)
+    public double grainFloor = 0.125;                              // grain left in shadows/highlights (0..1)
+    public double grainColor;                                      // 0 mono grain .. 1 independent per-channel grain
+    public double halationRadius = 0.033;                          // glow radius as a share of image width
+    public double halationR = 1.0, halationG = 0.35, halationB = 0.10; // glow colour
     public boolean bw;
     public boolean builtIn;
     public double grain = 0.4;       // 0..1 base strength
@@ -42,6 +48,13 @@ public class FilmStock {
         FilmStock s = new FilmStock(id, name, p.getProperty("description", "").trim());
         s.builtIn = builtIn;
         s.order = (int) num(p, "order", 100);
+        readToneAndEffects(p, s);
+        readProfileRevisionAndRolloff(p, s);
+        readArtwork(p, s);
+        return s;
+    }
+
+    private static void readToneAndEffects(Properties p, FilmStock s) {
         s.contrast = num(p, "contrast", s.contrast); s.black = num(p, "black", s.black);
         s.white = num(p, "white", s.white); s.sat = num(p, "sat", s.sat);
         s.gammaR = num(p, "gammaR", 1); s.gammaG = num(p, "gammaG", 1); s.gammaB = num(p, "gammaB", 1);
@@ -50,6 +63,18 @@ public class FilmStock {
         s.bw = "true".equalsIgnoreCase(p.getProperty("bw", "false").trim());
         s.grain = num(p, "grain", s.grain); s.grainSize = (int) num(p, "grainSize", s.grainSize);
         s.halation = num(p, "halation", s.halation);
+        s.mixRG = num(p, "mixRG", 0); s.mixRB = num(p, "mixRB", 0); s.mixGR = num(p, "mixGR", 0);
+        s.mixGB = num(p, "mixGB", 0); s.mixBR = num(p, "mixBR", 0); s.mixBG = num(p, "mixBG", 0);
+        s.satShadow = num(p, "satShadow", 0); s.satHigh = num(p, "satHigh", 0);
+        s.grainFloor = Math.max(0, Math.min(1, num(p, "grainFloor", s.grainFloor)));
+        s.grainColor = Math.max(0, Math.min(1, num(p, "grainColor", 0)));
+        s.halationRadius = Math.max(0.005, Math.min(0.08, num(p, "halationRadius", s.halationRadius)));
+        s.halationR = Math.max(0, Math.min(1, num(p, "halationR", s.halationR)));
+        s.halationG = Math.max(0, Math.min(1, num(p, "halationG", s.halationG)));
+        s.halationB = Math.max(0, Math.min(1, num(p, "halationB", s.halationB)));
+    }
+
+    private static void readProfileRevisionAndRolloff(Properties p, FilmStock s) {
         double revision = num(p, "profileRevision", 1);
         if (Double.isNaN(revision) || Double.isInfinite(revision)
                 || revision < 1 || revision > Integer.MAX_VALUE || revision != Math.floor(revision)) {
@@ -62,12 +87,14 @@ public class FilmStock {
             throw new IllegalArgumentException("highlightRolloff must be an integer from 0 to 100");
         }
         s.highlightRolloff = (int) rolloff;
+    }
+
+    private static void readArtwork(Properties p, FilmStock s) {
         String logo = p.getProperty("logo");
         if (logo != null && logo.trim().length() > 0) s.logo = logo.trim();
         s.artwork = p.getProperty("artwork", "").trim();
         String accent = p.getProperty("accent");
         if (accent != null) s.accent = 0xFF000000 | (int) Long.parseLong(accent.trim(), 16);
-        return s;
     }
 
     private static double num(Properties p, String key, double def) {

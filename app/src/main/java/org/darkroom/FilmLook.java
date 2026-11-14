@@ -19,7 +19,12 @@ public class FilmLook {
     private final boolean bw;
     private final int sat, grainAmt, gsize, seed, imgW, imgH, glowAmt, rh;
     private final int grainCell, grainGridWidth;
+    private final int[] grainCellX, grainWeightX, grainWeights;
     private final int[] grainTone = new int[256];
+    private final int[] satTab = new int[256];
+    private final int mrr, mrg, mrb, mgr, mgg, mgb, mbr, mbg, mbb;
+    private final boolean mixing;
+    private final int grainColour, glowR, glowG, glowB, glowRadius;
     private final int highlightTone, shadowTone, sharpAmt;
     private final int[] spat, wl, wc;
     private short[] lumH, cbH, crH, cbT, crT, cbF, crF;
@@ -59,28 +64,74 @@ public class FilmLook {
         long cellSize = (4L * this.gsize * 1732 + longSide / 2) / longSide;
         this.grainCell = (int) Math.max(2L, Math.min(12L, cellSize));
         this.grainGridWidth = (imgW + grainCell - 1) / grainCell + 1;
+        if (grainAmt > 0) {
+            grainWeights = new int[grainCell];
+            for (int i = 0; i < grainCell; i++) {
+                grainWeights[i] = smoothWeight(i * 256 / grainCell);
+            }
+            grainCellX = new int[imgW];
+            grainWeightX = new int[imgW];
+            for (int x = 0; x < imgW; x++) {
+                grainCellX[x] = x / grainCell;
+                grainWeightX[x] = grainWeights[x % grainCell];
+            }
+        } else {
+            grainWeights = null;
+            grainCellX = null;
+            grainWeightX = null;
+        }
+        prepareGrainTone(st);
+        this.grainColour = (int) Math.round(256 * st.grainColor);
+        prepareSaturationTable(st, s);
+        this.mrg = (int) Math.round(256 * st.mixRG); this.mrb = (int) Math.round(256 * st.mixRB);
+        this.mgr = (int) Math.round(256 * st.mixGR); this.mgb = (int) Math.round(256 * st.mixGB);
+        this.mbr = (int) Math.round(256 * st.mixBR); this.mbg = (int) Math.round(256 * st.mixBG);
+        this.mrr = 256 - mrg - mrb; this.mgg = 256 - mgr - mgb; this.mbb = 256 - mbr - mbg;
+        this.mixing = !st.bw && (mrg != 0 || mrb != 0 || mgr != 0 || mgb != 0 || mbr != 0 || mbg != 0);
+        this.glowR = (int) Math.round(256 * st.halationR);
+        this.glowG = (int) Math.round(256 * st.halationG);
+        this.glowB = (int) Math.round(256 * st.halationB);
+        this.glowRadius = Math.max(1, (int) Math.round(st.halationRadius * 800));
+        this.glowAmt = s.halation * 3000 / 100;
+        prepareColorTables(st, s);
+    }
+
+    private void prepareGrainTone(FilmStock stock) {
         for (int i = 0; i < grainTone.length; i++) {
             int shadows = smoothWeight(i * 256 / 48);
             int highlights = smoothWeight((255 - i) * 256 / 48);
             int envelope = shadows * highlights >> 8;
-            grainTone[i] = 32 + (224 * envelope >> 8);
+            int floor = (int) Math.round(256 * stock.grainFloor);
+            grainTone[i] = floor + ((256 - floor) * envelope >> 8);
         }
-        this.glowAmt = s.halation * 3000 / 100;
-        double[] g = { st.gammaR, st.gammaG, st.gammaB };
-        double[] sh = { st.shadowR, st.shadowG, st.shadowB };
-        double[] hi = { st.highR, st.highG, st.highB };
+    }
+
+    private void prepareSaturationTable(FilmStock stock, DevelopSettings settings) {
+        double satBase = settings.saturation / 50.0;
+        for (int i = 0; i < 256; i++) {
+            double shadows = smoothWeight((128 - i) * 2) / 256.0;
+            double highlights = smoothWeight((i - 128) * 2) / 256.0;
+            double factor = Math.max(0, 1 + stock.satShadow * shadows + stock.satHigh * highlights);
+            satTab[i] = (int) Math.round(256 * satBase * factor);
+        }
+    }
+
+    private void prepareColorTables(FilmStock stock, DevelopSettings settings) {
+        double[] gamma = { stock.gammaR, stock.gammaG, stock.gammaB };
+        double[] shadow = { stock.shadowR, stock.shadowG, stock.shadowB };
+        double[] highlight = { stock.highR, stock.highG, stock.highB };
         int[][] luts = { lutR, lutG, lutB };
         for (int c = 0; c < 3; c++) {
             for (int i = 0; i < 256; i++) {
                 double t = i / 255.0;
-                t = 0.5 + (t - 0.5) * (s.contrast / 50.0);
-                if (t > 0.65 && s.highlightRolloff > 0) {
+                t = 0.5 + (t - 0.5) * (settings.contrast / 50.0);
+                if (t > 0.65 && settings.highlightRolloff > 0) {
                     double bright = t - 0.65;
-                    t = 0.65 + bright / (1 + bright * s.highlightRolloff / 50.0);
+                    t = 0.65 + bright / (1 + bright * settings.highlightRolloff / 50.0);
                 }
                 t = Math.max(0, Math.min(1, t));
-                t = st.black + t * (st.white - st.black);
-                double v = Math.pow(t, g[c]) + sh[c] * (1 - t) + hi[c] * t;
+                t = stock.black + t * (stock.white - stock.black);
+                double v = Math.pow(t, gamma[c]) + shadow[c] * (1 - t) + highlight[c] * t;
                 luts[c][i] = (int) (Math.max(0, Math.min(1, v)) * 255 + 0.5);
             }
         }
@@ -148,15 +199,20 @@ public class FilmLook {
             int l = (77 * (p >> 16 & 255) + 151 * (p >> 8 & 255) + 28 * (p & 255)) >> 8;
             hl[i] = Math.min(255, Math.max(0, l - 170) * 3);
         }
-        int r = Math.max(3, w / 30);
+        int r = Math.max(2, Math.round(glowRadius * w / 800f));
         blur(hl, w, h, r); blur(hl, w, h, r);
         glow = new int[w * h];
         for (int i = 0; i < hl.length; i++) {
             int v = hl[i];
             int gr = Math.min(255, v * glowAmt >> 8);
-            glow[i] = bw ? (gr << 16 | gr << 8 | gr) : (gr << 16 | (gr * 90 >> 8) << 8 | (gr * 26 >> 8));
+            glow[i] = bw ? (gr << 16 | gr << 8 | gr)
+                : (Math.min(255, gr * glowR >> 8) << 16 | Math.min(255, gr * glowG >> 8) << 8 | Math.min(255, gr * glowB >> 8));
         }
         gw = w; gh = h;
+        prepareGlowSampling();
+    }
+
+    private void prepareGlowSampling() {
         gx1 = new int[imgW]; gx2 = new int[imgW]; gwx = new int[imgW];
         for (int x = 0; x < imgW; x++) {
             int f = imgW > 1 ? x * (gw - 1) * 256 / (imgW - 1) : 0;
@@ -166,18 +222,26 @@ public class FilmLook {
 
     private static void blur(int[] a, int w, int h, int r) {
         int[] t = new int[a.length];
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < h; y++) { // sliding-window mean over in-bounds samples
+            int s = 0, n = 0;
+            for (int k = 0; k <= Math.min(r, w - 1); k++) { s += a[y * w + k]; n++; }
             for (int x = 0; x < w; x++) {
-                int s = 0, n = 0;
-                for (int k = -r; k <= r; k++) { int xx = x + k; if (xx >= 0 && xx < w) { s += a[y * w + xx]; n++; } }
                 t[y * w + x] = s / n;
+                int add = x + r + 1, drop = x - r;
+                if (add < w) { s += a[y * w + add]; n++; }
+                if (drop >= 0) { s -= a[y * w + drop]; n--; }
             }
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++) {
-                int s = 0, n = 0;
-                for (int k = -r; k <= r; k++) { int yy = y + k; if (yy >= 0 && yy < h) { s += t[yy * w + x]; n++; } }
+        }
+        for (int x = 0; x < w; x++) {
+            int s = 0, n = 0;
+            for (int k = 0; k <= Math.min(r, h - 1); k++) { s += t[k * w + x]; n++; }
+            for (int y = 0; y < h; y++) {
                 a[y * w + x] = s / n;
+                int add = y + r + 1, drop = y - r;
+                if (add < h) { s += t[add * w + x]; n++; }
+                if (drop >= 0) { s -= t[drop * w + x]; n--; }
             }
+        }
     }
 
     private static int hash(int x, int y, int seed) {
@@ -217,33 +281,17 @@ public class FilmLook {
         return (hash(x, y, seed) & 255) + (hash(x + 977, y + 313, seed) & 255) - 255;
     }
 
-    private int clusteredGrain(int x, int y) {
-        int cellX = x / grainCell;
-        int wx = smoothWeight((x % grainCell) * 256 / grainCell);
-        int wy = smoothWeight((y % grainCell) * 256 / grainCell);
-        return lerp(grainLattice0[cellX], grainLattice0[cellX + 1],
-            grainLattice1[cellX], grainLattice1[cellX + 1], wx, wy);
-    }
-
     /**
      * in: inRows rows of w ARGB pixels; the first topRows (0 or 1) are context only.
      * Writes 'rows' processed rows into out. y0 = global y of the first output row.
      */
     public void process(int[] in, int w, int inRows, int topRows, int rows, int[] out, int y0) {
         if (rh > 0) chromaDenoise(in, w, inRows);
-        int[] lumIn = null;
-        if (sharpAmt > 0) { // luminance of every input pixel, computed once instead of four times per pixel
-            int n = w * inRows;
-            if (lumBuf == null || lumBuf.length < n) lumBuf = new int[n];
-            lumIn = lumBuf;
-            for (int i = 0; i < n; i++) {
-                int p = in[i];
-                lumIn[i] = (77 * (p >> 16 & 255) + 151 * (p >> 8 & 255) + 28 * (p & 255)) >> 8;
-            }
-        }
+        int[] lumIn = prepareLuminance(in, w, inRows);
         for (int j = 0; j < rows; j++) {
             int ri = j + topRows, gy = y0 + j;
             if (grainAmt > 0) prepareGrainLattice(gy);
+            int grainWeightY = grainAmt > 0 ? grainWeights[gy % grainCell] : 0;
             int hwC = (w + 1) >> 1, hrC = (inRows + 1) >> 1;
             int ca = Math.max(0, Math.min(hrC - 1, (ri - 1) >> 1)), cb2 = Math.max(0, Math.min(hrC - 1, ((ri - 1) >> 1) + 1));
             int cwy = (ri & 1) == 0 ? 192 : 64;
@@ -269,6 +317,13 @@ public class FilmLook {
                     b = clamp(b + ((454 * dcb) >> 8));
                 }
 
+                if (mixing) {
+                    int mr = (r * mrr + g * mrg + b * mrb) >> 8;
+                    int mg = (r * mgr + g * mgg + b * mgb) >> 8;
+                    int mb = (r * mbr + g * mbg + b * mbb) >> 8;
+                    r = clamp(mr); g = clamp(mg); b = clamp(mb);
+                }
+
                 int gr, gg, gb;
                 if (bw) {
                     int l = (77 * r + 151 * g + 28 * b) >> 8;
@@ -276,9 +331,10 @@ public class FilmLook {
                 } else {
                     gr = lutR[r]; gg = lutG[g]; gb = lutB[b];
                     int l = (77 * gr + 151 * gg + 28 * gb) >> 8;
-                    gr = clamp(l + (((gr - l) * sat) >> 8));
-                    gg = clamp(l + (((gg - l) * sat) >> 8));
-                    gb = clamp(l + (((gb - l) * sat) >> 8));
+                    int sv = satTab[l];
+                    gr = clamp(l + (((gr - l) * sv) >> 8));
+                    gg = clamp(l + (((gg - l) * sv) >> 8));
+                    gb = clamp(l + (((gb - l) * sv) >> 8));
                 }
                 r = gr; g = gg; b = gb;
 
@@ -314,14 +370,37 @@ public class FilmLook {
                 if (grainAmt > 0) {
                     int l = (77 * r + 151 * g + 28 * b) >> 8;
                     int fine = noise(x, gy, seed);
-                    int clustered = clusteredGrain(x, gy);
+                    int cellX = grainCellX[x];
+                    int clustered = lerp(grainLattice0[cellX], grainLattice0[cellX + 1],
+                        grainLattice1[cellX], grainLattice1[cellX + 1], grainWeightX[x], grainWeightY);
                     int nz = (fine * 180 + clustered * 76) >> 8;
-                    int delta = (nz * grainAmt * grainTone[l]) >> 16;
-                    r += delta; g += delta; b += delta;
+                    int scale = grainAmt * grainTone[l];
+                    int delta = (nz * scale) >> 16;
+                    if (grainColour > 0 && !bw) {
+                        int nr = (noise(x, gy, seed ^ 0x5bd1e995) * 180 + clustered * 76) >> 8;
+                        int nb = (noise(x, gy, seed ^ 0x1b873593) * 180 + clustered * 76) >> 8;
+                        int dr = (nr * scale) >> 16, db = (nb * scale) >> 16;
+                        r += (delta * (256 - grainColour) + dr * grainColour) >> 8;
+                        g += delta;
+                        b += (delta * (256 - grainColour) + db * grainColour) >> 8;
+                    } else {
+                        r += delta; g += delta; b += delta;
+                    }
                 }
                 out[j * w + x] = 0xFF000000 | clamp(r) << 16 | clamp(g) << 8 | clamp(b);
             }
         }
+    }
+
+    private int[] prepareLuminance(int[] input, int width, int rows) {
+        if (sharpAmt <= 0) return null;
+        int count = width * rows;
+        if (lumBuf == null || lumBuf.length < count) lumBuf = new int[count];
+        for (int i = 0; i < count; i++) {
+            int pixel = input[i];
+            lumBuf[i] = (77 * (pixel >> 16 & 255) + 151 * (pixel >> 8 & 255) + 28 * (pixel & 255)) >> 8;
+        }
+        return lumBuf;
     }
 
     private static int lerp(int a, int b, int c, int d, int wx, int wy) {

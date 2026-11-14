@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content -Raw (Join-Path $PSScriptRoot 'shared-film.json') | ConvertFrom-Json
 if ($manifest.sourceCommit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid shared film source commit' }
-$java = @('FilmLook.java', 'FilmStock.java', 'DevelopSettings.java') | ForEach-Object {
+$java = @('FilmLook.java', 'FilmStock.java', 'DevelopSettings.java', 'JpegExif.java') | ForEach-Object {
     "app/src/main/java/org/darkroom/$_"
 }
 $films = @(Get-ChildItem (Join-Path $root 'app\src\main\assets\films') -Filter '*.film' -File | ForEach-Object {

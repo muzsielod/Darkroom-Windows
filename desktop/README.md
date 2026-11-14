@@ -6,7 +6,7 @@ RAW files from other cameras, depending on their format and encoding. It uses
 the camera app's film engine, defaults and `.film` parser. Original files are
 never modified or overwritten.
 
-The 22 built-in looks are starting points inspired by film stocks, not
+The 26 built-in looks are starting points inspired by film stocks, not
 calibrated reproductions. They can be refined as better references become
 available.
 
@@ -47,9 +47,12 @@ processing differ. Desktop JPEG decoding, halation sampling, grain seed and JPEG
 encoding can also differ from camera output.
 
 JPEG EXIF orientation is applied to output pixels; RAW orientation is handled by
-dcraw. Output is an sRGB JPEG and does not retain the input EXIF or other metadata.
-The film ID is included in the output filename. Date imprint and camera settings
-link are camera-app features and are not applied here.
+dcraw. JPEG output preserves selected capture and GPS EXIF fields from JPEG input,
+normalizes orientation, and records the film and slider settings in its metadata.
+Camera-specific EXIF, thumbnails and other metadata are not copied. RAW input's
+EXIF is not copied, but the output contains a JPEG comment with the film settings.
+The film ID is included in the output filename. Date imprint is not applied on
+the PC; camera watching and camera controls do not apply to the desktop.
 
 ## Share films with the camera
 
@@ -61,12 +64,14 @@ Camera-specific white balance and Creative Style linking are not applied to PC
 files. Film settings initially use each profile's defaults on the PC; saved
 camera sliders are not transferred. Invalid profiles are reported rather than
 silently skipped.
+The shared parser supports the camera app's channel mixing, shadow/highlight
+saturation, colored grain, and halation color and radius profile parameters.
 
 ### Maintaining the shared snapshot
 
 The camera repository is the intended upstream for shared film changes. This
 repository retains an in-tree snapshot of `FilmLook.java`, `DevelopSettings.java`,
-`FilmStock.java` and every built-in `.film` file. `desktop/shared-film.json`
+`FilmStock.java`, `JpegExif.java` and every built-in `.film` file. `desktop/shared-film.json`
 records its exact source commit and SHA-256 for each file (UTF-8 text with CRLF
 normalized to LF). The Windows build rejects changed, missing or extra profiles
 and changed shared code. The checked-in snapshot means clean checkouts and CI

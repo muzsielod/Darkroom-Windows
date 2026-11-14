@@ -12,7 +12,8 @@ New-Item -ItemType Directory -Path $temp | Out-Null
 try {
     $archive = Join-Path $temp 'source.tar'
     $paths = @('app/src/main/java/org/darkroom/FilmLook.java', 'app/src/main/java/org/darkroom/FilmStock.java',
-        'app/src/main/java/org/darkroom/DevelopSettings.java', 'app/src/main/assets/films')
+        'app/src/main/java/org/darkroom/DevelopSettings.java', 'app/src/main/java/org/darkroom/JpegExif.java',
+        'app/src/main/assets/films')
     & git -C $root archive --format=tar "--output=$archive" $Commit -- $paths
     if ($LASTEXITCODE -ne 0) { throw 'Could not archive shared sources from the specified commit' }
     & tar.exe -xf $archive -C $temp
@@ -24,7 +25,7 @@ try {
     }
     $profiles = @(Get-ChildItem (Join-Path $temp 'app\src\main\assets\films') -Filter '*.film' -File)
     if ($profiles.Count -eq 0) { throw 'The selected commit has no film profiles' }
-    $files = @($paths[0..2]) + @($profiles | ForEach-Object { "app/src/main/assets/films/$($_.Name)" })
+    $files = @($paths[0..3]) + @($profiles | ForEach-Object { "app/src/main/assets/films/$($_.Name)" })
     $entries = @()
     foreach ($path in $files) {
         $source = Join-Path $temp $path.Replace('/', '\')

@@ -1,105 +1,125 @@
 {
-    "sourceCommit":  "651f38d4e3749a93bfba647337e94a47b23024d5",
+    "sourceCommit":  "935ae33c07e2671d0ca76d1d3267d75a05e47637",
     "files":  [
                   {
                       "path":  "app/src/main/java/org/darkroom/FilmLook.java",
-                      "sha256":  "03f218e7b1471f262dfb62743dfe1400642bb69f213a646c34da40139bfc9adb"
+                      "sha256":  "fa46edf2ec829ee32a16bf11e069b1ffc325a7181dd58091773bc07d578ea586"
                   },
                   {
                       "path":  "app/src/main/java/org/darkroom/FilmStock.java",
-                      "sha256":  "d071a163c468b95cfb09824881eb8b34389b2cfa1c98415955406e1b3feef4ad"
+                      "sha256":  "649878ecbb1b19b429d80860ba8a154e77b6e5cab48ace9cd3e73dc4c7aa9e28"
                   },
                   {
                       "path":  "app/src/main/java/org/darkroom/DevelopSettings.java",
-                      "sha256":  "1c4f4d7bc6c3b019074ad5a57d7f67c09989583b5509f45c35e1ed388cc3695a"
+                      "sha256":  "36284142788d438f35e753b2311a8b129cc84f1e2f11f5645642bb4ae9f816e6"
+                  },
+                  {
+                      "path":  "app/src/main/java/org/darkroom/JpegExif.java",
+                      "sha256":  "c98a802a05f252459c0aa1c1a7a7a3514577041bab1d03c98f336fc9489b62cc"
+                  },
+                  {
+                      "path":  "app/src/main/assets/films/acros100ii.film",
+                      "sha256":  "d05d78b0fde004bb124dd3a645854934ccfb032346761be20ec0e79d9b7b4ca6"
                   },
                   {
                       "path":  "app/src/main/assets/films/apx100.film",
-                      "sha256":  "6fa3cd79a6e185e2627eaac04d00832152a907052843a65003851814e47428e2"
+                      "sha256":  "4bf811af52da3d45a8fa0a925949532f267270c69121457b7414104adcdc6903"
                   },
                   {
                       "path":  "app/src/main/assets/films/cine400d.film",
-                      "sha256":  "97fe237e2a3534ae12500b9f3e9fff901b229a7c97698a773071d1f88bf10e63"
+                      "sha256":  "56f4f79938fd3190f66e0e77b00fec87ba46f862fca33284340f2e0bd5b23557"
                   },
                   {
                       "path":  "app/src/main/assets/films/cine800t.film",
-                      "sha256":  "9e429f22c900ae49c7fd6e91419a83245ea80001dc91f0495b16093f9b5d892c"
+                      "sha256":  "a1a20e7e046cd1c226ec46f853190033db3201e0b849dcdef34f301b35eddcde"
                   },
                   {
                       "path":  "app/src/main/assets/films/colorplus200.film",
-                      "sha256":  "568fdb5971ca0b2aa58cb74f227cbe2b12e12a55225f51af20f7f9749992e11f"
+                      "sha256":  "eb744538dcb8bc5074b65f528fdbff32cc5f924ce784202a186111ea2d224f80"
+                  },
+                  {
+                      "path":  "app/src/main/assets/films/delta3200.film",
+                      "sha256":  "cfd707bba94d297f9bfbac5ed983926ceb07f957e5d068cb4d522ec5b6738406"
                   },
                   {
                       "path":  "app/src/main/assets/films/ektar100.film",
-                      "sha256":  "8df377f3a80f92c169be7e68f302c75d4ee96ff470edeb010fffe7ea54a4f692"
+                      "sha256":  "433f8798a2d76608719e5fbdc400e7a6f6a3e9d010cecde00cf120ff083990fb"
                   },
                   {
                       "path":  "app/src/main/assets/films/fp4plus125.film",
-                      "sha256":  "d2032e15affd73d93cfec2906eab710865e89300ef11bc4d980bc11319c13869"
+                      "sha256":  "05e1fdeeb97141a3c96683da0fc0de2c9740774b8ffb3cb2d0e9a4b2ace5105b"
                   },
                   {
                       "path":  "app/src/main/assets/films/gold200.film",
-                      "sha256":  "efa8607977ca21499eff654d92a6fca6ca8f11303d75773d6b6408d37fa332f4"
+                      "sha256":  "92de3e8c38ae045657e5a4ebd83e4906c78a15663892952577ab39c27d22ab97"
                   },
                   {
                       "path":  "app/src/main/assets/films/hp5plus400.film",
-                      "sha256":  "794c7a2cdcd8475dd42156c295638bc1e74d525618f7ef7644193c890a9eff1f"
+                      "sha256":  "3d7eeece174e29828bb9bf418cce134b23e788d36b474156bc94ceb4d93aca82"
                   },
                   {
                       "path":  "app/src/main/assets/films/kodachrome64.film",
-                      "sha256":  "2a5406a1ba8da542764875658566758b849752180ffb56d7844cfe94520de7ba"
+                      "sha256":  "2d2c06c89c24344fc94699d172c7c00d69c7c3a3de009d50ad59d3ba8e66d38c"
                   },
                   {
                       "path":  "app/src/main/assets/films/lomo800.film",
-                      "sha256":  "87ba7abae5e951f203c7f5747d7ce822a0ffe6db1be7e9d8ab76900bf68c5549"
+                      "sha256":  "aeae1fc05d773bbd49502ca7b3080ac796cdb3f5835306202af3484bb860a5f8"
                   },
                   {
                       "path":  "app/src/main/assets/films/plusx125.film",
-                      "sha256":  "fe05e6a4589601c28cb31f30bb1747964be83f585b4b6b97bbeb98d28f12c310"
+                      "sha256":  "f4b2a4e14b15d1a3577cd09f7f1ec87c4060a44f8fae3fb0a7651776d13d93c8"
+                  },
+                  {
+                      "path":  "app/src/main/assets/films/portra160.film",
+                      "sha256":  "38dda56f1eb9eeb47135ab081d0e69761ae09a83024957b6b760d75f533d8244"
                   },
                   {
                       "path":  "app/src/main/assets/films/portra400.film",
-                      "sha256":  "79b1142000632018d5425f38f3c00fb4f922f3bc3ac08f2f5561c539dcf93702"
+                      "sha256":  "cc96cf2a64f7bb25e656d4d7d47b9a5fd0376bb4a8fa2e435dfdbde3fdd6d063"
+                  },
+                  {
+                      "path":  "app/src/main/assets/films/portra800.film",
+                      "sha256":  "1be26e3db59b9fd9e0306d32e2c04fb93aa46e889e5d51a41510be8eb1ed22b4"
                   },
                   {
                       "path":  "app/src/main/assets/films/pro400h.film",
-                      "sha256":  "f0d5b924f3082fa775925b9f29dd80936477a9db68317b25bf49a638b89cc079"
+                      "sha256":  "02ad8fea4955afe51f4092136ec49ff09ed5e904b62b3d0b0706c6daa6aa25ce"
                   },
                   {
                       "path":  "app/src/main/assets/films/provia100f.film",
-                      "sha256":  "6b60f63fe36944f727a429239f12b4d9e16c8deae8bd297bfcc199d1820e81fe"
+                      "sha256":  "1e164a2d8410e8dd9ea906e6c1db113a5613fd166dedbd6b901547f5bdde35bf"
                   },
                   {
                       "path":  "app/src/main/assets/films/superia400.film",
-                      "sha256":  "762dd52ef491a130d84639dfdc9ba31595004bfbd06273ec5bdc529991b4fb54"
+                      "sha256":  "a5c3bc3bb807475247e3f25bd08063a9d42cfe098fa056304c72f9f79b858290"
                   },
                   {
                       "path":  "app/src/main/assets/films/tmax400.film",
-                      "sha256":  "fb9066174028755071cb932b5a97eee03aaf87dc8f0f85b7b8e61d562317fa26"
+                      "sha256":  "a014075f82ec41938e0792699b1aa0b570e810c8df04f934f87d343f39d54140"
                   },
                   {
                       "path":  "app/src/main/assets/films/trix400.film",
-                      "sha256":  "4139ed8ad9e2b89f0f0ef6568aa93601b5e4e97b658f82eb3c3a48490b7fd073"
+                      "sha256":  "f63bc625595b7cc752c5f98331ba2bcd90d9f141198456fd540f5d5a395a4649"
                   },
                   {
                       "path":  "app/src/main/assets/films/ultramax400.film",
-                      "sha256":  "35cf9f20bf8a88f37e0862a4071e2446eb1ffc96e203801a98b3c481ff7a0c3c"
+                      "sha256":  "b340a991e01afabb646dbecffae75aed2ad2eb18dddc542494fe7eb240a8e254"
                   },
                   {
                       "path":  "app/src/main/assets/films/velvia50.film",
-                      "sha256":  "d73ff02a5af6a0061db5a9a0f8258a51e4835e3bbeabddd084134b2bd20e8fc9"
+                      "sha256":  "f8c3c48612e1f3679ac0342444755717846af5c4094d71be3aa47824d7815b4d"
                   },
                   {
                       "path":  "app/src/main/assets/films/vision250d.film",
-                      "sha256":  "4e35b53b96885ced0f97c7aad05b8f90fd8c31e86d01f06e04d933c220bd73fe"
+                      "sha256":  "8ae064a48e78b125c977f319f9e8bfda35916ebc382f6e9bc3dccb2a5d5fdf09"
                   },
                   {
                       "path":  "app/src/main/assets/films/vista100.film",
-                      "sha256":  "9c7a2d7f456d089f274854842056673b8deca5b92bec6e43376d0b941f295df6"
+                      "sha256":  "5147d49f7288322bc07f9fa7e4fa796f3d59142b35e454b11bfb05f35a12553f"
                   },
                   {
                       "path":  "app/src/main/assets/films/vista200.film",
-                      "sha256":  "011cbdad337ad80525d0b4c37d40b8b7ae34ac77fa03f1524d6637d8cb500bdd"
+                      "sha256":  "7ec0415784e6ac5ef11a438bcb7b465c820ce42589754bc1465b1b3a47a3e898"
                   }
               ]
 }

@@ -4,6 +4,7 @@ package org.darkroom.desktop;
 import org.darkroom.DevelopSettings;
 import org.darkroom.FilmLook;
 import org.darkroom.FilmStock;
+import org.darkroom.DesktopExif;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -40,6 +41,14 @@ final class Processor {
         }
         int width = input.getWidth(), height = input.getHeight();
         if ((long) width * height > 150_000_000L) throw new IOException("Image is too large to process");
+        String comment = "Darkroom film=" + stock.id.replaceAll("[^A-Za-z0-9_.-]", "_")
+            + "; name=" + stock.name.replaceAll("[\\p{Cntrl};]", " ") + "; revision=" + stock.profileRevision
+            + "; highlightTone=" + settings.highlightTone + "; shadowTone=" + settings.shadowTone
+            + "; grain=" + settings.grain + "; detail=" + settings.detail + "; halation=" + settings.halation
+            + "; contrast=" + settings.contrast + "; saturation=" + settings.saturation
+            + "; highlightRolloff=" + settings.highlightRolloff + "; size=" + width + "x" + height;
+        byte[] exif = extension.equals("jpg") || extension.equals("jpeg")
+            ? DesktopExif.create(source.toFile(), comment, width, height) : null;
         FilmLook look = new FilmLook(stock, settings,
             (name + "-" + stock.id).hashCode(), width, height);
         if (look.wantsGlow()) {
@@ -75,7 +84,7 @@ final class Processor {
             try {
                 try (OutputStream stream = created) {
                     ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-                    try (ImageOutputStream imageStream = ImageIO.createImageOutputStream(stream)) {
+                    try (ImageOutputStream imageStream = ImageIO.createImageOutputStream(new JpegMetadataStream(stream, exif, comment))) {
                         writer.setOutput(imageStream);
                         ImageWriteParam params = writer.getDefaultWriteParam();
                         params.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
